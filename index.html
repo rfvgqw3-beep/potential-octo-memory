@@ -1,0 +1,816 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>星空影视首页 · 默影视 WebHome 皮肤</title>
+<meta name="description" content="默影视 5.6.0（WebHTV 换皮）全局 WebHome 皮肤：星空炫酷风格的影视海报墙首页，数据只通过 fm SDK 的 fm.vodHome / fm.vodCategory 从当前内容源读取，不依赖任何第三方接口或作者私有服务，可直接托管在任意 https 静态站。">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;padding:0;min-height:100%}
+html{background:#04050c;color-scheme:dark}
+body{
+  font-family:-apple-system,BlinkMacSystemFont,"PingFang SC","Noto Sans CJK SC","Source Han Sans SC","Microsoft YaHei",sans-serif;
+  color:#eaf2ff;
+  overflow-x:hidden;
+  -webkit-tap-highlight-color:transparent;
+  min-height:100vh;
+  min-height:var(--fm-web-height,100vh);
+}
+body:before{
+  content:"";position:fixed;left:0;top:0;right:0;bottom:0;z-index:-2;
+  background:
+    radial-gradient(circle at 12% 16%,rgba(96,62,200,.40),rgba(0,0,0,0) 58%),
+    radial-gradient(circle at 88% 6%,rgba(24,132,210,.34),rgba(0,0,0,0) 55%),
+    radial-gradient(circle at 74% 90%,rgba(150,40,160,.28),rgba(0,0,0,0) 60%),
+    radial-gradient(circle at 26% 80%,rgba(20,90,170,.24),rgba(0,0,0,0) 62%),
+    linear-gradient(180deg,#05060f 0%,#090c1e 46%,#05060f 100%);
+}
+#stars{position:fixed;left:0;top:0;width:100%;height:100%;z-index:-1;display:block;pointer-events:none}
+.topbar{
+  position:relative;z-index:3;display:-webkit-box;display:-webkit-flex;display:flex;
+  -webkit-align-items:center;align-items:center;flex-wrap:wrap;
+  padding-left:16px;padding-right:16px;padding-bottom:6px;
+  padding-top:14px;
+  padding-top:calc(14px + max(var(--fm-safe-top,0px),env(safe-area-inset-top,0px)));
+}
+.brand{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;min-width:0;margin-right:auto}
+.logo{width:30px;height:30px;margin-right:9px;border-radius:9px;flex:none;
+  background:linear-gradient(135deg,#7c5cff,#24c8ff 58%,#ff8ad1);
+  box-shadow:0 0 18px rgba(124,92,255,.65),0 0 6px rgba(36,200,255,.6) inset;}
+.brand h1{font-size:17px;margin:0;font-weight:600;letter-spacing:.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.brand .sub{font-size:11px;color:#9fb4d8;margin-left:8px;white-space:nowrap}
+.searchbox{display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;margin-left:10px;
+  background:rgba(140,170,220,.14);border:1px solid rgba(160,200,255,.26);border-radius:999px;padding:0 4px 0 12px}
+.searchbox input{background:transparent;border:0;outline:none;color:#eaf2ff;font-size:13px;width:132px;height:32px;font-family:inherit}
+.searchbox input::placeholder{color:#8ea2c4}
+.btn{border:0;background:rgba(140,170,220,.16);color:#dce9ff;font-size:13px;height:32px;padding:0 13px;
+  border-radius:999px;margin-left:8px;font-family:inherit;cursor:pointer}
+.btn:focus{outline:3px solid #64e2ff;outline-offset:2px;background:rgba(100,226,255,.22)}
+.chips{position:relative;z-index:3;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
+  overflow-x:auto;overflow-y:hidden;padding:8px 16px 10px;-webkit-overflow-scrolling:touch}
+.chips::-webkit-scrollbar{height:0;display:none}
+.chip{flex:none;margin-right:8px;border:1px solid rgba(160,200,255,.22);background:rgba(120,150,220,.12);
+  color:#cfe0ff;font-size:13px;padding:6px 14px;border-radius:999px;font-family:inherit;cursor:pointer;white-space:nowrap}
+.chip:focus{outline:3px solid #64e2ff;outline-offset:2px;background:rgba(100,226,255,.18)}
+.chip.on{background:linear-gradient(135deg,rgba(124,92,255,.92),rgba(36,200,255,.85));color:#04060f;border-color:transparent;font-weight:600}
+.grid{position:relative;z-index:3;display:-webkit-box;display:-webkit-flex;display:flex;flex-wrap:wrap;padding:2px 10px 40px;
+  padding-bottom:calc(40px + max(var(--fm-safe-bottom,0px),env(safe-area-inset-bottom,0px)))}
+.card{width:33.3333%;padding:6px;background:transparent;border:0;position:relative;font-family:inherit;color:inherit;
+  text-align:left;cursor:pointer;display:block;-webkit-appearance:none;appearance:none}
+.thumb{position:relative;width:100%;padding-bottom:150%;border-radius:12px;overflow:hidden;background:rgba(255,255,255,.05);
+  border:1px solid rgba(150,190,255,.16);box-shadow:0 6px 20px rgba(0,0,0,.45)}
+.thumb .ph{position:absolute;left:0;top:0;right:0;bottom:0;
+  background:
+    radial-gradient(circle at 30% 24%,rgba(124,92,255,.50),rgba(0,0,0,0) 60%),
+    radial-gradient(circle at 76% 80%,rgba(36,200,255,.40),rgba(0,0,0,0) 62%),
+    linear-gradient(160deg,#1a2140,#0b0f22)}
+.ph-mark{position:absolute;left:50%;top:50%;width:0;height:0;margin:-11px 0 0 -7px;
+  border-left:14px solid rgba(200,225,255,.30);border-top:11px solid transparent;border-bottom:11px solid transparent}
+.thumb img{position:absolute;left:0;top:0;width:100%;height:100%;object-fit:cover;display:block;border:0;opacity:0}
+.card .t{margin:8px 2px 0;font-size:12.5px;line-height:1.35;color:#e7f0ff;height:34px;overflow:hidden;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.card .s{margin:3px 2px 0;font-size:11px;color:#8fa6ca;height:14px;overflow:hidden;white-space:nowrap;text-overflow:ellipsis}
+.card:focus{outline:none}
+.card:focus .thumb{outline:3px solid #64e2ff;outline-offset:2px;
+  box-shadow:0 0 22px rgba(100,226,255,.55),0 8px 24px rgba(0,0,0,.5);-webkit-transform:scale(1.03);transform:scale(1.03)}
+.card:focus .t{color:#ffffff}
+.status{position:relative;z-index:3;padding:8px 18px 24px;font-size:13px;color:#9fb4d8;text-align:center;line-height:1.7}
+.status .lnk{color:#7fe3ff;text-decoration:underline;cursor:pointer;border:0;background:none;font-family:inherit;font-size:13px}
+.status .lnk:focus{outline:3px solid #64e2ff;outline-offset:2px}
+.help{position:relative;z-index:3;max-width:760px;margin:4px auto 34px;padding:18px 20px;
+  background:rgba(14,19,40,.74);border:1px solid rgba(150,190,255,.22);border-radius:16px;
+  color:#d7e4fb;font-size:13.5px;line-height:1.75}
+.help h2{font-size:15px;margin:0 0 10px;color:#ffffff;font-weight:600}
+.help h3{font-size:13.5px;margin:14px 0 6px;color:#a9c6ff;font-weight:600}
+.help ol,.help ul{margin:0 0 6px 18px;padding:0}
+.help li{margin:5px 0}
+.help code{background:rgba(120,160,255,.16);border-radius:4px;padding:1px 5px;font-size:12.5px;word-break:break-all}
+html.fm-native .help{display:none}
+@media (min-width:600px){.card{width:25%}}
+@media (min-width:900px){.card{width:20%}}
+@media (min-width:1200px){.card{width:16.6667%}}
+@media (max-width:430px){.searchbox input{width:88px}.btn{padding:0 10px;margin-left:6px}}
+</style>
+</head>
+<body>
+<canvas id="stars" aria-hidden="true"></canvas>
+<header class="topbar">
+  <div class="brand">
+    <span class="logo" aria-hidden="true"></span>
+    <h1 id="siteName">星空影视</h1>
+    <span class="sub" id="siteSub">当前内容源</span>
+  </div>
+  <div class="searchbox">
+    <input id="q" type="search" placeholder="搜索影片" autocomplete="off">
+    <button id="searchBtn" class="btn" type="button">搜索</button>
+  </div>
+  <button id="libBtn" class="btn" type="button">媒体库</button>
+  <button id="setBtn" class="btn" type="button">设置</button>
+</header>
+<nav id="chips" class="chips" aria-label="分类"></nav>
+<main id="grid" class="grid"></main>
+<div id="status" class="status">正在连接当前内容源…</div>
+<div id="help" class="help" style="display:none">
+  <h2>星空影视首页 · 使用说明（真机里看不到这一块）</h2>
+  <p>这是默影视 5.6.0（WebHTV 换皮）的「全局 WebHome 皮肤」。页面上的影片数据全部来自 fm SDK 的 <code>fm.vodHome</code> 与 <code>fm.vodCategory</code>，读取的就是你在默影视里当前选中的内容源，没有写死任何作者接口或第三方推荐接口，所以不会出现之前那种整片「加载失败」。</p>
+  <h3>第一步：把它放到能直接输出网页的 https 站</h3>
+  <ol>
+    <li>你已有 Netlify 站点，最省事的做法：打开 Netlify 站点后台的 Deploys 页面，把本文件拖到页面下方的拖拽区；或把文件放进你 Netlify 站点的仓库根目录（或 <code>public</code> 目录）再触发一次 Deploy。</li>
+    <li>建议把文件名改成英文，例如 <code>webhome-star.html</code>，避免中文名在部分环境下转义出错。</li>
+    <li>部署完成后，在浏览器打开你的站点地址，确认 <code>https://你的站点/webhome-star.html</code> 能正常显示本页（浏览器里会显示这块说明，属正常）。注意：地址必须以 <code>https://</code> 开头，且返回的是网页内容（text/html），不要用 raw.githubusercontent 这类返回纯文本的地址。</li>
+  </ol>
+  <h3>第二步：在默影视里填地址</h3>
+  <ol>
+    <li>默影视 → 设置 → 增强设置 → 全局 WebHome 皮肤 → 选「自定义网址」。</li>
+    <li>粘贴上一步拿到的完整 https 地址，保存。首页会立即刷新，不用重启，也不用清缓存。</li>
+    <li>首次启用远程地址时，它会弹出该网址的「来源域名 + 风险提示」。确认域名是你自己那个站点（Netlify 的域名），点继续 / 确认，皮肤才会加载；不点就不加载。之后再打开同一域名不会重复问。</li>
+  </ol>
+  <h3>第三步：不想要了怎么退回内置</h3>
+  <ol>
+    <li>回到「全局 WebHome 皮肤」这一项，改选「Eclipse 内置皮肤」（就是那套离线自带的），或直接选「关闭」回原生首页，保存即生效。</li>
+    <li>注意优先级：内容源自带的 <code>homePage</code> 高于全局皮肤。如果当前源自带首页，换皮肤不会生效，先切到不带 homePage 的源。</li>
+  </ol>
+  <h3>自检与排错</h3>
+  <ul>
+    <li>首页空白或一直转圈：确认当前订阅源本身能正常出片；再确认手机能正常访问那个 https 地址。</li>
+    <li>某些海报是渐变占位：说明该源没有给这张卡片封面图，属正常，不影响点击播放。</li>
+    <li>电视盒子上用遥控器：上下左右移动焦点、确定键打开详情；焦点进到最后一排会自动加载下一页。</li>
+    <li>要把页面改回本说明：删掉站点上的这个文件对应的皮肤地址，或换成 Eclipse。</li>
+  </ul>
+</div>
+<script>
+/* ES5 兼容引导层：必须是页面里的第一个脚本。只做特性探测与降级类标记，不依赖任何 SDK。 */
+(function () {
+  var d = document.documentElement;
+  var cls = [];
+  function sup(prop) {
+    try { return !!(window.CSS && window.CSS.supports && window.CSS.supports(prop)); }
+    catch (e) { return false; }
+  }
+  if (!sup('display:flex')) { cls.push('no-flex'); }
+  if (!sup('gap:1px')) { cls.push('no-layout-gap'); }
+  if (!sup('aspect-ratio:1/1')) { cls.push('no-aspect-ratio'); }
+  if (!sup('width:clamp(1px,2px,3px)')) { cls.push('no-css-functions'); }
+  if (!sup('(backdrop-filter:blur(2px))')) { cls.push('no-backdrop'); }
+  if (window.fongmiClient || window.fm || window.fongmi) { cls.push('fm-native'); }
+  if (cls.length) { d.className += (d.className ? ' ' : '') + cls.join(' '); }
+  window.addEventListener('fmsdk', function () {
+    if ((' ' + d.className + ' ').indexOf(' fm-native ') < 0) { d.className += ' fm-native'; }
+  }, false);
+})();
+</script>
+<script>
+/* 业务脚本：ES2017 上限；不使用可选链、空值合并、逻辑赋值、ES module 与新版 CSS 选择器。 */
+(function () {
+  'use strict';
+
+  var fm = null;
+  var isTV = false;
+  var appReady = false;
+  var previewShown = false;
+  var els = {};
+  var io = null;
+
+  var S = {
+    classes: [],
+    typeId: '',
+    page: 0,
+    pageCount: -1,
+    hasMore: false,
+    loading: false,
+    keys: {},
+    cols: 0
+  };
+
+  function $(id) { return document.getElementById(id); }
+
+  function mk(tag, cls) {
+    var e = document.createElement(tag);
+    if (cls) { e.className = cls; }
+    return e;
+  }
+
+  function toArray(nl) {
+    var a = [], i;
+    for (i = 0; i < nl.length; i++) { a.push(nl[i]); }
+    return a;
+  }
+
+  function errText(err) {
+    if (!err) { return '未知错误'; }
+    if (typeof err === 'string') { return err; }
+    if (err.message) { return String(err.message); }
+    return String(err);
+  }
+
+  /* 有些 SDK 方法在不同版本里可能返回 Promise，也可能返回值，统一兼容 */
+  function safe(v, cb) {
+    if (v && typeof v.then === 'function') { v.then(cb, function () {}); } else { cb(v); }
+  }
+
+  /* 星空画布：自绘，无任何外部资源 */
+  function initStars() {
+    var c = $('stars');
+    if (!c || !c.getContext) { return; }
+    var ctx = c.getContext('2d');
+    var W = 0, H = 0, dpr = 1, stars = [], shoot = null, last = 0;
+
+    function rand(a, b) { return a + Math.random() * (b - a); }
+
+    function build() {
+      var n = Math.round((W * H) / 11000);
+      if (n < 70) { n = 70; }
+      if (n > 150) { n = 150; }
+      stars = [];
+      for (var i = 0; i < n; i++) {
+        var r = Math.random();
+        stars.push({
+          x: Math.random() * W,
+          y: Math.random() * H,
+          r: rand(0.35, 1.5),
+          a: rand(0.25, 0.85),
+          vx: rand(-0.06, 0.06),
+          vy: rand(0.02, 0.14),
+          tw: Math.random() * 6.283,
+          tws: rand(0.6, 2.2),
+          col: r < 0.14 ? '150,215,255' : (r < 0.28 ? '215,180,255' : '255,255,255')
+        });
+      }
+    }
+
+    function resize() {
+      dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = c.offsetWidth || window.innerWidth;
+      H = c.offsetHeight || window.innerHeight;
+      c.width = Math.max(1, Math.floor(W * dpr));
+      c.height = Math.max(1, Math.floor(H * dpr));
+      if (ctx.setTransform) { ctx.setTransform(dpr, 0, 0, dpr, 0, 0); }
+      build();
+      paint(0);
+    }
+
+    function spawnShoot() {
+      shoot = {
+        x: rand(W * 0.15, W * 0.8),
+        y: rand(-10, H * 0.3),
+        vx: rand(3.2, 5.4),
+        vy: rand(0.9, 1.7),
+        life: 1
+      };
+    }
+
+    function paint(dt) {
+      ctx.clearRect(0, 0, W, H);
+      var i, s, tw, a;
+      for (i = 0; i < stars.length; i++) {
+        s = stars[i];
+        s.x += s.vx;
+        s.y += s.vy;
+        if (s.y > H + 2) { s.y = -2; s.x = Math.random() * W; }
+        if (s.x > W + 2) { s.x = -2; }
+        if (s.x < -2) { s.x = W + 2; }
+        s.tw += s.tws * (dt || 0.016);
+        tw = 0.72 + 0.28 * Math.sin(s.tw);
+        a = s.a * tw;
+        ctx.beginPath();
+        ctx.fillStyle = 'rgba(' + s.col + ',' + a.toFixed(3) + ')';
+        ctx.arc(s.x, s.y, s.r, 0, 6.2832, false);
+        ctx.fill();
+      }
+      if (shoot) {
+        shoot.x += shoot.vx;
+        shoot.y += shoot.vy;
+        shoot.life -= 0.008;
+        var g = ctx.createLinearGradient(shoot.x - 90, shoot.y - 26, shoot.x, shoot.y);
+        g.addColorStop(0, 'rgba(140,220,255,0)');
+        g.addColorStop(1, 'rgba(200,242,255,' + Math.max(0, shoot.life * 0.85).toFixed(3) + ')');
+        ctx.strokeStyle = g;
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(shoot.x - 90, shoot.y - 26);
+        ctx.lineTo(shoot.x, shoot.y);
+        ctx.stroke();
+        if (shoot.life <= 0 || shoot.x > W + 120 || shoot.y > H + 60) { shoot = null; }
+      }
+      if (!shoot && Math.random() < 0.0022) { spawnShoot(); }
+    }
+
+    function loop(now) {
+      window.requestAnimationFrame(loop);
+      if (document.hidden) { return; }
+      if (now - last < 40) { return; }
+      var dt = Math.min(0.06, (now - last) / 1000);
+      last = now;
+      paint(dt);
+    }
+
+    window.addEventListener('resize', resize, false);
+    window.addEventListener('fmviewport', resize, false);
+    resize();
+    last = 0;
+    window.requestAnimationFrame(loop);
+  }
+
+  /* ---------- 数据字段归一化：兼容 name/vod_name、pic/vod_pic 等不同写法 ---------- */
+  function normClasses(list) {
+    var out = [], src = list || [], i, c, id, name;
+    for (i = 0; i < src.length; i++) {
+      c = src[i];
+      if (c === null || c === undefined) { continue; }
+      if (typeof c === 'string') { out.push({ id: c, name: c }); continue; }
+      id = c.type_id;
+      if (id === undefined) { id = c.typeId; }
+      if (id === undefined) { id = c.id; }
+      if (id === undefined) { id = c.key; }
+      name = c.type_name;
+      if (!name) { name = c.typeName; }
+      if (!name) { name = c.name; }
+      if (id === undefined || id === null || id === '') { continue; }
+      out.push({ id: String(id), name: String(name || id) });
+    }
+    return out;
+  }
+
+  function normItems(list, fallbackSite) {
+    var out = [], src = list || [], i, it, o, vid;
+    for (i = 0; i < src.length; i++) {
+      it = src[i];
+      if (!it || typeof it === 'string') { continue; }
+      vid = it.vodId;
+      if (vid === undefined) { vid = it.vod_id; }
+      if (vid === undefined || vid === null || vid === '') { continue; }
+      o = {
+        vodId: String(vid),
+        name: it.name || it.vod_name || '',
+        pic: it.pic || it.vod_pic || '',
+        remarks: it.remarks || it.vod_remarks || ''
+      };
+      o.siteKey = it.siteKey || it.site_key || fallbackSite || '';
+      out.push(o);
+    }
+    return out;
+  }
+
+  function siteKey() {
+    try {
+      if (fm && fm.site) {
+        var s = fm.site();
+        if (s && s.key) { return s.key; }
+      }
+    } catch (e) {}
+    return '';
+  }
+
+  function statusText(text, actionLabel, actionFn) {
+    var box = els.status;
+    box.innerHTML = '';
+    box.appendChild(document.createTextNode(text));
+    if (actionLabel && actionFn) {
+      box.appendChild(document.createTextNode(' '));
+      var b = mk('button', 'lnk');
+      b.type = 'button';
+      b.textContent = actionLabel;
+      b.onclick = actionFn;
+      box.appendChild(b);
+    }
+  }
+
+  function toast(msg) {
+    try {
+      if (fm && fm.ext && fm.ext.toast) { fm.ext.toast(msg); return; }
+    } catch (e) {}
+    statusText(msg);
+  }
+
+  /* ---------- 图片：走 fm.res 资源网关（防盗链），失败退化为自绘渐变占位 ---------- */
+  function loadImg(img) {
+    var pic = img.getAttribute('data-pic');
+    if (!pic || img.getAttribute('data-loaded') === '1') { return; }
+    img.setAttribute('data-loaded', '1');
+    var url = pic;
+    try {
+      if (fm && fm.res) { url = fm.res(pic, {}); }
+    } catch (e) { url = pic; }
+    img.onload = function () { img.style.opacity = '1'; };
+    img.onerror = function () { img.style.display = 'none'; };
+    img.src = url;
+    if (img.complete && img.naturalWidth) { img.style.opacity = '1'; }
+  }
+
+  function lazyImg(img, pic) {
+    img.setAttribute('data-pic', pic || '');
+    if (!pic) { img.style.display = 'none'; return; }
+    if (io) { io.observe(img); } else { loadImg(img); }
+  }
+
+  function buildCard(o) {
+    var card = mk('button', 'card');
+    card.type = 'button';
+    card.setAttribute('data-key', o.siteKey + '|' + o.vodId);
+
+    var thumb = mk('div', 'thumb');
+    var ph = mk('div', 'ph');
+    ph.appendChild(mk('span', 'ph-mark'));
+    thumb.appendChild(ph);
+    var img = mk('img');
+    img.alt = '';
+    img.setAttribute('decoding', 'async');
+    thumb.appendChild(img);
+    lazyImg(img, o.pic);
+
+    var t = mk('div', 't');
+    t.textContent = o.name || '未命名';
+    var s = mk('div', 's');
+    s.textContent = o.remarks || '';
+
+    card.appendChild(thumb);
+    card.appendChild(t);
+    card.appendChild(s);
+    card.onclick = function () { openVod(o); };
+    card.onfocus = function () { S.lastIndex = indexOfCard(card); };
+    return card;
+  }
+
+  function indexOfCard(card) {
+    var cards = cardsInGrid();
+    for (var i = 0; i < cards.length; i++) { if (cards[i] === card) { return i; } }
+    return 0;
+  }
+
+  function cardsInGrid() { return toArray(els.grid.querySelectorAll('.card')); }
+
+  function renderItems(items, replace) {
+    if (replace) { els.grid.innerHTML = ''; S.keys = {}; S.cols = 0; S.lastIndex = 0; }
+    var i, o, key;
+    for (i = 0; i < items.length; i++) {
+      o = items[i];
+      key = o.siteKey + '|' + o.vodId;
+      if (S.keys[key]) { continue; }
+      S.keys[key] = true;
+      els.grid.appendChild(buildCard(o));
+    }
+  }
+
+  function renderChips() {
+    els.chips.innerHTML = '';
+    var list = [{ id: '', name: '推荐' }].concat(S.classes);
+    var i, b;
+    for (i = 0; i < list.length; i++) {
+      b = mk('button', 'chip');
+      b.type = 'button';
+      b.textContent = list[i].name;
+      b.setAttribute('data-id', list[i].id);
+      if (list[i].id === S.typeId) { b.className = 'chip on'; }
+      b.onclick = (function (id) {
+        return function () { selectCat(id); };
+      })(list[i].id);
+      els.chips.appendChild(b);
+    }
+  }
+
+  function selectCat(id) {
+    if (id === S.typeId && S.page > 0) { return; }
+    S.typeId = id;
+    renderChips();
+    if (id === '') { loadHome(); } else { loadCat(id, 1); }
+  }
+
+  function openVod(o) {
+    if (!fm || !fm.vod) { statusText('预览模式下不能打开详情，请在默影视里使用本皮肤。'); return; }
+    try {
+      fm.vod(o.siteKey, o.vodId, o.name, o.pic, {});
+    } catch (e) {
+      toast('打开失败：' + errText(e));
+    }
+  }
+
+  function loadHome() {
+    if (!fm || !fm.vodHome) {
+      statusText('当前壳没有提供 fm.vodHome 接口，读不到内容源首页数据，请改用内置 Eclipse 皮肤。');
+      return;
+    }
+    S.loading = true;
+    S.typeId = '';
+    S.page = 0;
+    S.hasMore = false;
+    statusText('正在读取当前内容源…');
+    var p;
+    try { p = fm.vodHome({}); } catch (e) {
+      S.loading = false;
+      statusText('读取内容源失败：' + errText(e) + '。', '重试', loadHome);
+      return;
+    }
+    safe(p, function (res) {
+      S.loading = false;
+      var r = res || {};
+      S.classes = normClasses(r.classes || r.class || r.categories || r.types || []);
+      var items = normItems(r.items || r.list || r.videos || [], siteKey());
+      S.page = 1;
+      S.pageCount = typeof r.pageCount === 'number' ? r.pageCount : -1;
+      renderChips();
+      renderItems(items, true);
+      applySiteName();
+      if (!items.length) {
+        statusText('当前内容源首页没有返回条目。可以点上面的分类看看，或确认这个订阅源本身能正常出片。');
+      } else {
+        statusText('共 ' + items.length + ' 条 · 点海报打开详情');
+      }
+    });
+    if (p && typeof p.catch === 'function') {
+      p.catch(function (err) {
+        S.loading = false;
+        statusText('读取内容源失败：' + errText(err) + '。', '重试', loadHome);
+      });
+    }
+  }
+
+  function loadCat(id, page) {
+    if (!fm || !fm.vodCategory) {
+      statusText('当前壳没有提供 fm.vodCategory 接口，无法翻分类。');
+      return;
+    }
+    S.loading = true;
+    statusText('正在加载第 ' + page + ' 页…');
+    var p;
+    try { p = fm.vodCategory(id, page, {}); } catch (e) {
+      S.loading = false;
+      statusText('加载分类失败：' + errText(e) + '。', '重试', function () { loadCat(id, page); });
+      return;
+    }
+    safe(p, function (res) {
+      S.loading = false;
+      var r = res || {};
+      var items = normItems(r.items || r.list || r.videos || [], siteKey());
+      S.page = page;
+      S.pageCount = typeof r.pageCount === 'number' ? r.pageCount : -1;
+      S.hasMore = r.hasMore !== false && S.pageCount !== 0;
+      renderItems(items, page === 1);
+      if (!items.length && page === 1) {
+        statusText('这个分类没有返回内容，换个分类试试。');
+      } else {
+        statusText('第 ' + page + ' 页' + (S.pageCount > 0 ? ' / 共 ' + S.pageCount + ' 页' : '') + ' · 继续下滑自动加载');
+      }
+    });
+    if (p && typeof p.catch === 'function') {
+      p.catch(function (err) {
+        S.loading = false;
+        statusText('加载分类失败：' + errText(err) + '。', '重试', function () { loadCat(id, page); });
+      });
+    }
+  }
+
+  function loadMore() {
+    if (!S.typeId || !S.hasMore || S.loading) { return; }
+    if (S.pageCount > 0 && S.page >= S.pageCount) { return; }
+    loadCat(S.typeId, S.page + 1);
+  }
+
+  S.lastIndex = 0;
+
+  /* ---------- 遥控焦点：分类行与海报墙两个焦点域 ---------- */
+  function chipsInRow() { return toArray(els.chips.querySelectorAll('.chip')); }
+
+  function focusAt(el) {
+    if (!el) { return; }
+    try { el.focus({ preventScroll: true }); } catch (e) { el.focus(); }
+    if (el.scrollIntoView) {
+      window.requestAnimationFrame(function () {
+        try { el.scrollIntoView({ block: 'nearest', inline: 'nearest' }); } catch (e2) {}
+      });
+    }
+  }
+
+  function columns() {
+    if (S.cols) { return S.cols; }
+    var cards = cardsInGrid();
+    if (!cards.length) { S.cols = 1; return 1; }
+    var top = cards[0].offsetTop, n = 1, i;
+    for (i = 1; i < cards.length; i++) {
+      if (cards[i].offsetTop === top) { n++; } else { break; }
+    }
+    S.cols = n;
+    return n;
+  }
+
+  function isCard(el) {
+    return !!(el && el.className && (' ' + el.className + ' ').indexOf(' card ') >= 0);
+  }
+
+  function isChip(el) {
+    return !!(el && el.className && (' ' + el.className + ' ').indexOf(' chip ') >= 0);
+  }
+
+  function onKey(e) {
+    if (!isTV) { return; }
+    var key = e.key;
+    var ae = document.activeElement;
+    var tag = ae && ae.tagName ? ae.tagName.toUpperCase() : '';
+
+    if (tag === 'INPUT') {
+      if (ae.readOnly) {
+        if (key === 'Enter' || key === ' ') {
+          e.preventDefault();
+          ae.readOnly = false;
+          ae.focus();
+          statusText('输入片名后按确定键搜索；搜索框旁边的按钮也可直接点。');
+        }
+        return;
+      }
+      if (key === 'Enter') {
+        e.preventDefault();
+        ae.readOnly = true;
+        doSearch();
+      }
+      return;
+    }
+
+    var list, idx, c;
+    if (isChip(ae)) {
+      list = chipsInRow();
+      idx = list.indexOf(ae);
+      if (key === 'ArrowLeft') { e.preventDefault(); focusAt(list[Math.max(0, idx - 1)]); return; }
+      if (key === 'ArrowRight') { e.preventDefault(); focusAt(list[Math.min(list.length - 1, idx + 1)]); return; }
+      if (key === 'ArrowDown') {
+        e.preventDefault();
+        var cards0 = cardsInGrid();
+        if (cards0.length) { focusAt(cards0[Math.min(S.lastIndex || 0, cards0.length - 1)]); }
+        else { focusAt(els.searchBtn); }
+        return;
+      }
+      if (key === 'ArrowUp') { e.preventDefault(); focusAt(els.q); return; }
+      return;
+    }
+
+    if (isCard(ae)) {
+      list = cardsInGrid();
+      idx = list.indexOf(ae);
+      c = columns();
+      if (key === 'ArrowLeft') { e.preventDefault(); focusAt(list[Math.max(0, idx - 1)]); return; }
+      if (key === 'ArrowRight') { e.preventDefault(); focusAt(list[Math.min(list.length - 1, idx + 1)]); return; }
+      if (key === 'ArrowUp') {
+        e.preventDefault();
+        if (idx - c >= 0) { focusAt(list[idx - c]); } else { focusAt(els.chips.querySelector('.chip')); }
+        return;
+      }
+      if (key === 'ArrowDown') {
+        e.preventDefault();
+        if (idx + c < list.length) { focusAt(list[idx + c]); } else { loadMore(); }
+        return;
+      }
+      return;
+    }
+
+    if (key === 'ArrowLeft' || key === 'ArrowRight' || key === 'ArrowUp' || key === 'ArrowDown') {
+      e.preventDefault();
+      var ch = chipsInRow();
+      if (ch.length) { focusAt(ch[0]); } else { focusAt(els.searchBtn); }
+    }
+  }
+
+  function doSearch() {
+    var v = String(els.q.value || '').replace(/^\s+|\s+$/g, '');
+    if (!v) {
+      if (isTV && els.q.readOnly) { els.q.readOnly = false; els.q.focus(); }
+      statusText('请先输入要搜索的片名。');
+      return;
+    }
+    if (!fm || !fm.search) { statusText('当前壳不支持原生搜索。'); return; }
+    try { fm.search(v, { direct: true }); } catch (e) { toast('搜索失败：' + errText(e)); }
+  }
+
+  function applySiteName() {
+    try {
+      if (!fm || !fm.site) { return; }
+      safe(fm.site(), function (s) {
+        if (!s) { return; }
+        if (s.name) { els.siteName.textContent = s.name; }
+        if (s.key) { els.siteSub.textContent = '内容源 · ' + s.key; }
+      });
+    } catch (e) {}
+  }
+
+  function applyChrome() {
+    try {
+      if (fm && fm.ui && fm.ui.setChrome) {
+        fm.ui.setChrome({
+          mode: 'edge',
+          statusBarStyle: 'light',
+          navigationBarStyle: 'light',
+          restoreAffordance: 'auto',
+          startup: true
+        });
+      }
+    } catch (e) {}
+  }
+
+  function detectTV() {
+    try {
+      if (window.fongmiClient && window.fongmiClient.isLeanback) { return true; }
+      if (fm && fm.device) {
+        var d = fm.device();
+        if (d && d.type === 0) { return true; }
+      }
+    } catch (e) {}
+    return false;
+  }
+
+  function bindUI() {
+    els.searchBtn.onclick = doSearch;
+    els.q.onkeydown = function (e) {
+      if (e.key === 'Enter') { e.preventDefault(); els.q.readOnly = isTV; doSearch(); }
+    };
+    els.libBtn.onclick = function () {
+      if (fm && fm.openVod) { try { fm.openVod(); } catch (e) {} }
+      else { statusText('当前壳不支持打开媒体库。'); }
+    };
+    els.setBtn.onclick = function () {
+      if (fm && fm.openSetting) { try { fm.openSetting(); } catch (e) {} }
+      else { statusText('当前壳不支持打开设置。'); }
+    };
+    document.addEventListener('keydown', onKey, false);
+    window.addEventListener('resize', function () { S.cols = 0; }, false);
+    window.addEventListener('fmviewport', function () { S.cols = 0; }, false);
+    window.addEventListener('scroll', function () {
+      if (!S.typeId || !S.hasMore || S.loading) { return; }
+      var d = document.documentElement;
+      if (d.scrollTop + window.innerHeight >= d.scrollHeight - 520) { loadMore(); }
+    }, { passive: true });
+    try {
+      if (fm && fm.ui) {
+        var vp = fm.ui.getViewport();
+        safe(vp, function () { S.cols = 0; });
+      }
+    } catch (e) {}
+  }
+
+  function bootApp() {
+    if (appReady) { return; }
+    if (!window.fm) { return; }
+    appReady = true;
+    fm = window.fm;
+    var d = document.documentElement;
+    if ((' ' + d.className + ' ').indexOf(' fm-native ') < 0) { d.className += ' fm-native'; }
+    isTV = detectTV();
+    if (isTV && (' ' + d.className + ' ').indexOf(' is-tv ') < 0) { d.className += ' is-tv'; }
+    els.q.readOnly = isTV;
+    bindUI();
+    applyChrome();
+    applySiteName();
+    loadHome();
+  }
+
+  function bootPreview() {
+    if (appReady || previewShown) { return; }
+    if (window.fm) { bootApp(); return; }
+    previewShown = true;
+    els.help.style.display = 'block';
+    renderChips();
+    var demo = [], i;
+    for (i = 1; i <= 12; i++) {
+      demo.push({ siteKey: 'preview', vodId: 'demo-' + i, name: '示例影片 ' + i, pic: '', remarks: '浏览器预览占位' });
+    }
+    renderItems(demo, true);
+    statusText('浏览器预览模式：没有检测到 fm SDK，上面是占位卡片。真机数据请在默影视里打开本页。');
+  }
+
+  function onDomReady() {
+    els.stars = $('stars');
+    els.chips = $('chips');
+    els.grid = $('grid');
+    els.status = $('status');
+    els.help = $('help');
+    els.q = $('q');
+    els.searchBtn = $('searchBtn');
+    els.libBtn = $('libBtn');
+    els.setBtn = $('setBtn');
+    els.siteName = $('siteName');
+    els.siteSub = $('siteSub');
+
+    if (window.IntersectionObserver) {
+      io = new window.IntersectionObserver(function (entries) {
+        for (var i = 0; i < entries.length; i++) {
+          if (entries[i].isIntersecting) { loadImg(entries[i].target); io.unobserve(entries[i].target); }
+        }
+      }, { rootMargin: '400px 0px' });
+    }
+
+    initStars();
+
+    if (window.fm) {
+      bootApp();
+    } else {
+      window.setTimeout(bootPreview, 700);
+    }
+  }
+
+  window.addEventListener('fmsdk', function () { bootApp(); }, false);
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', onDomReady, false);
+  } else {
+    onDomReady();
+  }
+})();
+</script>
+</body>
+</html>
