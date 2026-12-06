@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>星空影视首页 · 默影视 WebHome 皮肤</title>
-<meta name="description" content="默影视 5.6.0（WebHTV 换皮）全局 WebHome 皮肤：星空炫酷风格的影视海报墙首页，数据只通过 fm SDK 的 fm.vodHome / fm.vodCategory 从当前内容源读取，不依赖任何第三方接口或作者私有服务，可直接托管在任意 https 静态站。">
+<meta name="description" content="默影视 5.6.0（WebHTV 换皮）全局 WebHome 皮肤：星空炫酷风格的影视海报墙首页，数据只通过 fm SDK 的 fm.vodHome / fm.vodCategory 从当前内容源读取，不依赖任何第三方接口或作者私有服务；顶部导航含「切换站点」「切换接口」两个入口，沿用壳自身能力。可直接托管在任意 https 静态站。">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;min-height:100%}
@@ -107,6 +107,8 @@ html.fm-native .help{display:none}
   </div>
   <button id="libBtn" class="btn" type="button">媒体库</button>
   <button id="setBtn" class="btn" type="button">设置</button>
+  <button id="siteBtn" class="btn" type="button">切换站点</button>
+  <button id="apiBtn" class="btn" type="button">切换接口</button>
 </header>
 <nav id="chips" class="chips" aria-label="分类"></nav>
 <main id="grid" class="grid"></main>
@@ -131,6 +133,14 @@ html.fm-native .help{display:none}
     <li>回到「全局 WebHome 皮肤」这一项，改选「Eclipse 内置皮肤」（就是那套离线自带的），或直接选「关闭」回原生首页，保存即生效。</li>
     <li>注意优先级：内容源自带的 <code>homePage</code> 高于全局皮肤。如果当前源自带首页，换皮肤不会生效，先切到不带 homePage 的源。</li>
   </ol>
+  <h3>关于「切换站点」和「切换接口」这两个按钮</h3>
+  <ul>
+    <li>这两个入口沿用壳自己的能力和命名，和内置 Eclipse 皮肤上的同名入口是一回事，本页不自己实现切换。</li>
+    <li>点击后本页会调起壳的原生入口：先试内容源选择器一类的接口，没有就依次退回壳的原生点播页、壳设置页。真正的切换动作要在弹出来的原生界面里完成。</li>
+    <li>从原生界面回到本页后，本页会重新读取当前内容源并重载海报墙，顶部标题旁的源名也会同步更新。</li>
+    <li>公开的 fm SDK 文档里只有「打开原生入口」这类方法，没有「直接设定当前站点/接口并立刻生效」的方法，所以按钮不能替你把源切好，只能把你送到壳里那一步，这一点没有夸大。</li>
+    <li>如果壳连原生入口都没开放，按钮会直接告诉你回壳的设置里切换。</li>
+  </ul>
   <h3>自检与排错</h3>
   <ul>
     <li>首页空白或一直转圈：确认当前订阅源本身能正常出片；再确认手机能正常访问那个 https 地址。</li>
@@ -679,6 +689,61 @@ html.fm-native .help{display:none}
     try { fm.search(v, { direct: true }); } catch (e) { toast('搜索失败：' + errText(e)); }
   }
 
+  /* ---------- 切换站点 / 切换接口：沿用壳自身的原生入口，本页不自己实现切换 ---------- */
+  var SWITCH_PENDING = false;
+  var SWITCH_TS = 0;
+
+  var SHELL_ENTRIES = {
+    site: {
+      label: '站点',
+      steps: [
+        { name: 'openSite', tip: '已调起壳的内容源选择器' },
+        { name: 'openVod', tip: '已打开壳的原生点播页' },
+        { name: 'openSetting', tip: '已打开壳的设置页' }
+      ]
+    },
+    api: {
+      label: '接口',
+      steps: [
+        { name: 'openSetting', tip: '已打开壳的设置页（接口切换在这里）' },
+        { name: 'openSite', tip: '已打开壳的接口/站点入口' },
+        { name: 'openVod', tip: '已打开壳的原生点播页' }
+      ]
+    }
+  };
+
+  function switchEntry(kind) {
+    var cfg = SHELL_ENTRIES[kind];
+    var used = null, i, step;
+    if (fm) {
+      for (i = 0; i < cfg.steps.length; i++) {
+        step = cfg.steps[i];
+        if (typeof fm[step.name] === 'function') {
+          try { fm[step.name](); used = step; } catch (e) { used = null; }
+          if (used) { break; }
+        }
+      }
+    }
+    if (!used) {
+      statusText('这个壳的 WebHome 没开放「切换' + cfg.label +
+        '」的原生入口，请回到壳自己的设置或原生首页里切换' +
+        cfg.label + '；回到本页后会重新读取当前源。');
+      return;
+    }
+    SWITCH_PENDING = true;
+    SWITCH_TS = Date.now();
+    statusText(used.tip + '，在原生界面里选好后返回，海报墙会自动重读当前内容源。');
+  }
+
+  function afterSwitchReturn() {
+    if (!SWITCH_PENDING) { return; }
+    if (Date.now() - SWITCH_TS < 900) { return; }
+    SWITCH_PENDING = false;
+    SWITCH_TS = 0;
+    applySiteName();
+    loadHome();
+  }
+
   function applySiteName() {
     try {
       if (!fm || !fm.site) { return; }
@@ -729,6 +794,13 @@ html.fm-native .help{display:none}
       else { statusText('当前壳不支持打开设置。'); }
     };
     document.addEventListener('keydown', onKey, false);
+    els.siteBtn.onclick = function () { switchEntry('site'); };
+    els.apiBtn.onclick = function () { switchEntry('api'); };
+    window.addEventListener('fmresume', function () { afterSwitchReturn(); }, false);
+    window.addEventListener('focus', function () { afterSwitchReturn(); }, false);
+    document.addEventListener('visibilitychange', function () {
+      if (!document.hidden) { afterSwitchReturn(); }
+    }, false);
     window.addEventListener('resize', function () { S.cols = 0; }, false);
     window.addEventListener('fmviewport', function () { S.cols = 0; }, false);
     window.addEventListener('scroll', function () {
@@ -784,6 +856,8 @@ html.fm-native .help{display:none}
     els.searchBtn = $('searchBtn');
     els.libBtn = $('libBtn');
     els.setBtn = $('setBtn');
+    els.siteBtn = $('siteBtn');
+    els.apiBtn = $('apiBtn');
     els.siteName = $('siteName');
     els.siteSub = $('siteSub');
 
