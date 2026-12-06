@@ -47,7 +47,16 @@ body:before{
 .btn{border:0;background:rgba(140,170,220,.16);color:#dce9ff;font-size:13px;height:32px;padding:0 13px;
   border-radius:999px;margin-left:8px;font-family:inherit;cursor:pointer}
 .btn:focus{outline:3px solid #64e2ff;outline-offset:2px;background:rgba(100,226,255,.22)}
-.chips{position:relative;z-index:3;display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
+.badge{display:-webkit-box;display:-webkit-flex;display:inline-flex;-webkit-align-items:center;align-items:center;
+  height:32px;padding:0 14px;margin-left:8px;border-radius:999px;border:1px solid rgba(96,226,170,.45);
+  background:linear-gradient(135deg,rgba(20,40,36,.78),rgba(14,24,36,.78));color:#d8ffe9;font-family:inherit;
+  font-size:13px;cursor:pointer}
+.badge .dot{width:8px;height:8px;border-radius:50%;margin-right:8px;flex:none;background:#43e39a;
+  box-shadow:0 0 10px rgba(67,227,154,.95)}
+.badge .badge-t{white-space:nowrap}
+.badge:focus{outline:3px solid #64e2ff;outline-offset:2px;background:linear-gradient(135deg,rgba(34,70,60,.95),rgba(18,32,48,.95))}
+.chips{position:relative;z-index:3;
+display:-webkit-box;display:-webkit-flex;display:flex;-webkit-align-items:center;align-items:center;
   overflow-x:auto;overflow-y:hidden;padding:8px 16px 10px;-webkit-overflow-scrolling:touch}
 .chips::-webkit-scrollbar{height:0;display:none}
 .chip{flex:none;margin-right:8px;border:1px solid rgba(160,200,255,.22);background:rgba(120,150,220,.12);
@@ -97,7 +106,6 @@ html.fm-native .help{display:none}
 <canvas id="stars" aria-hidden="true"></canvas>
 <header class="topbar">
   <div class="brand">
-    <span class="logo" aria-hidden="true"></span>
     <h1 id="siteName">星空影视</h1>
     <span class="sub" id="siteSub">当前内容源</span>
   </div>
@@ -108,8 +116,9 @@ html.fm-native .help{display:none}
   <button id="libBtn" class="btn" type="button">媒体库</button>
   <button id="setBtn" class="btn" type="button">设置</button>
   <button id="siteBtn" class="btn" type="button">切换站点</button>
-  <button id="apiBtn" class="btn" type="button">切换接口</button>
+  <button id="apiBtn" class="badge" type="button" aria-label="切换接口"><span class="dot" aria-hidden="true"></span><span class="badge-t">切换接口</span></button>
 </header>
+
 <nav id="chips" class="chips" aria-label="分类"></nav>
 <main id="grid" class="grid"></main>
 <div id="status" class="status">正在连接当前内容源…</div>
@@ -133,13 +142,12 @@ html.fm-native .help{display:none}
     <li>回到「全局 WebHome 皮肤」这一项，改选「Eclipse 内置皮肤」（就是那套离线自带的），或直接选「关闭」回原生首页，保存即生效。</li>
     <li>注意优先级：内容源自带的 <code>homePage</code> 高于全局皮肤。如果当前源自带首页，换皮肤不会生效，先切到不带 homePage 的源。</li>
   </ol>
-  <h3>关于「切换站点」和「切换接口」这两个按钮</h3>
+  <h3>关于「切换站点」和「切换接口」</h3>
   <ul>
-    <li>这两个入口沿用壳自己的能力和命名，和内置 Eclipse 皮肤上的同名入口是一回事，本页不自己实现切换。</li>
-    <li>点击后本页会调起壳的原生入口：先试内容源选择器一类的接口，没有就依次退回壳的原生点播页、壳设置页。真正的切换动作要在弹出来的原生界面里完成。</li>
-    <li>从原生界面回到本页后，本页会重新读取当前内容源并重载海报墙，顶部标题旁的源名也会同步更新。</li>
-    <li>公开的 fm SDK 文档里只有「打开原生入口」这类方法，没有「直接设定当前站点/接口并立刻生效」的方法，所以按钮不能替你把源切好，只能把你送到壳里那一步，这一点没有夸大。</li>
-    <li>如果壳连原生入口都没开放，按钮会直接告诉你回壳的设置里切换。</li>
+    <li>顶部右侧那个带绿色圆点的胶囊就是「切换接口」；「切换站点」是它左边那个按钮。两个入口沿用壳自己的能力和命名，和内置 Eclipse 皮肤上的同名入口是一回事。</li>
+    <li>网页皮肤拿不到「直接切换接口/订阅」的能力：公开的 fm / WebHome SDK 里只有「打开原生入口」这类方法，没有「设置当前接口」「列出可用接口」的方法，所以本页不能自己把接口切好，按不猜方法名的原则也不去试探。点它会直接调起壳自己的内容源/接口入口，切换在弹出来的原生界面里完成。</li>
+    <li>从原生界面回到本页后，本页会重新读取当前内容源并重载海报墙，顶部源名同步更新。</li>
+    <li>如果壳连原生入口都没开放，页面会说明这一点并让你回壳的设置里切换。</li>
   </ul>
   <h3>自检与排错</h3>
   <ul>
@@ -190,7 +198,8 @@ html.fm-native .help{display:none}
     hasMore: false,
     loading: false,
     keys: {},
-    cols: 0
+    cols: 0,
+    filterHints: []
   };
 
   function $(id) { return document.getElementById(id); }
@@ -323,8 +332,101 @@ html.fm-native .help{display:none}
   }
 
   /* ---------- 数据字段归一化：兼容 name/vod_name、pic/vod_pic 等不同写法 ---------- */
+  /* 判断一个名字是不是「原始字段名」：为空、filter_xxx、UUID、长串无中文标识 */
+  function looksRawKey(v) {
+    var t = (v === null || v === undefined) ? '' : String(v);
+    t = t.replace(/^\s+|\s+$/g, '');
+    if (!t) { return true; }
+    if (/[\u4e00-\u9fa5]/.test(t)) { return false; }
+    if (/^filter[_-]/i.test(t)) { return true; }
+    if (/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i.test(t)) { return true; }
+    if (/^[A-Za-z0-9_.-]{12,}$/.test(t)) { return true; }
+    if (t.charAt(0) === '{' || t.charAt(0) === '[') { return true; }
+    return false;
+  }
+
+  function hasCJK(v) {
+    return /[\u4e00-\u9fa5]/.test((v === null || v === undefined) ? '' : String(v));
+  }
+
+  var RX_REGION = /大陆|香港|台湾|美国|日本|韩国|英国|法国|德国|泰国|印度|西班牙|意大利|加拿大|澳洲|澳大利亚|俄罗斯|欧美|国产|港台|日韩|华语|其他|其它/;
+  var RX_SORT = /最新|最热|评分|排序|热度|人气|高分|好评|近期|时间|更新/;
+  var RX_LANG = /国语|粤语|英语|日语|韩语|中字|原声|双语/;
+  var RX_TYPE = /电影|电视剧|剧集|综艺|动漫|动画|纪录片|短剧|体育|少儿|音乐|访谈|新闻|预告/;
+
+  function groupOptions(o) {
+    if (!o || typeof o !== 'object') { return null; }
+    return o.value || o.values || o.options || o.child || o.children || o.list || o.data || null;
+  }
+
+  function optionTexts(opts) {
+    var out = [], i, o, t;
+    if (!opts || typeof opts.length !== 'number') { return out; }
+    for (i = 0; i < opts.length && out.length < 30; i++) {
+      o = opts[i];
+      if (o === null || o === undefined) { continue; }
+      if (typeof o === 'string') { t = o; }
+      else { t = o.n || o.name || o.title || o.label || o.v || o.value || ''; }
+      t = String(t);
+      if (t) { out.push(t); }
+    }
+    return out;
+  }
+
+  /* 只按这一行自己的选项内容推断简短中文分组名；推不出就返回空，不回退到原始字段名 */
+  function guessGroupLabel(opts) {
+    var texts = optionTexts(opts), i, years = 0, all;
+    if (!texts.length) { return ''; }
+    for (i = 0; i < texts.length; i++) {
+      if (/^(19|20)\d{2}$/.test(texts[i]) || /更早|更晚|年代/.test(texts[i])) { years++; }
+    }
+    if (years >= 2) { return '年份'; }
+    all = texts.join(' ');
+    if (RX_REGION.test(all)) { return '地区'; }
+    if (RX_SORT.test(all)) { return '排序'; }
+    if (RX_LANG.test(all)) { return '语言'; }
+    if (RX_TYPE.test(all)) { return '类型'; }
+    return '';
+  }
+
+  /* 分组名：有可读中文名就用它；否则按这一行的选项推断；再推不出才保留原名（如 4K）或留空 */
+  function labelFor(rawName, opts, id) {
+    var name = (rawName === null || rawName === undefined) ? '' : String(rawName);
+    var guess;
+    if (name && hasCJK(name) && !looksRawKey(name)) { return name; }
+    guess = guessGroupLabel(opts);
+    if (guess) { return guess; }
+    if (name && !looksRawKey(name)) { return name; }
+    if (id && hasCJK(id) && !looksRawKey(id)) { return String(id); }
+    return '';
+  }
+
+  /* 从返回结果的 filters 结构收集分组标签，供没有可读名称的筛选行使用 */
+  function buildFilterHints(res) {
+    var hints = [], f, k, arr, i, g, opts, name, label;
+    if (!res || typeof res !== 'object') { return hints; }
+    f = res.filters || res.filter || null;
+    if (!f || typeof f !== 'object') { return hints; }
+    for (k in f) {
+      if (!Object.prototype.hasOwnProperty.call(f, k)) { continue; }
+      arr = f[k];
+      if (!arr || typeof arr.length !== 'number') { continue; }
+      for (i = 0; i < arr.length; i++) {
+        g = arr[i];
+        if (!g || typeof g !== 'object') { continue; }
+        opts = groupOptions(g);
+        name = g.name || g.title || g.label || '';
+        label = labelFor(name, opts, g.key || g.keyName || g.id || '');
+        hints.push({ key: String(g.key || g.keyName || g.id || ''), label: label || '' });
+      }
+      break;
+    }
+    return hints;
+  }
+
   function normClasses(list) {
-    var out = [], src = list || [], i, c, id, name;
+    var out = [], src = list || [], hints = S.filterHints || [], hi = 0, generic = 0;
+    var i, c, id, name, label, hint;
     for (i = 0; i < src.length; i++) {
       c = src[i];
       if (c === null || c === undefined) { continue; }
@@ -337,7 +439,17 @@ html.fm-native .help{display:none}
       if (!name) { name = c.typeName; }
       if (!name) { name = c.name; }
       if (id === undefined || id === null || id === '') { continue; }
-      out.push({ id: String(id), name: String(name || id) });
+      label = labelFor(name, groupOptions(c), id);
+      if (!label) {
+        hint = hints[hi];
+        hi++;
+        if (hint && hint.label) { label = hint.label; }
+      }
+      if (!label) {
+        generic++;
+        label = '筛选' + (generic > 1 ? generic : '');
+      }
+      out.push({ id: String(id), name: label });
     }
     return out;
   }
@@ -514,6 +626,7 @@ html.fm-native .help{display:none}
     safe(p, function (res) {
       S.loading = false;
       var r = res || {};
+      S.filterHints = buildFilterHints(r);
       S.classes = normClasses(r.classes || r.class || r.categories || r.types || []);
       var items = normItems(r.items || r.list || r.videos || [], siteKey());
       S.page = 1;
@@ -697,7 +810,7 @@ html.fm-native .help{display:none}
     site: {
       label: '站点',
       steps: [
-        { name: 'openSite', tip: '已调起壳的内容源选择器' },
+        { name: 'openSite', tip: '已调起壳自己的内容源选择器' },
         { name: 'openVod', tip: '已打开壳的原生点播页' },
         { name: 'openSetting', tip: '已打开壳的设置页' }
       ]
@@ -705,12 +818,14 @@ html.fm-native .help{display:none}
     api: {
       label: '接口',
       steps: [
-        { name: 'openSetting', tip: '已打开壳的设置页（接口切换在这里）' },
-        { name: 'openSite', tip: '已打开壳的接口/站点入口' },
+        { name: 'openSite', tip: '已调起壳自己的内容源/接口入口' },
+        { name: 'openSetting', tip: '已打开壳的设置页' },
         { name: 'openVod', tip: '已打开壳的原生点播页' }
       ]
     }
   };
+
+  var API_NO_DIRECT = '网页皮肤拿不到直接切换接口的能力：公开的 fm / WebHome SDK 没有开放「设置当前接口」这一类方法，所以本页不能自己把接口切好，切换只能由壳的原生界面完成。';
 
   function switchEntry(kind) {
     var cfg = SHELL_ENTRIES[kind];
@@ -724,15 +839,15 @@ html.fm-native .help{display:none}
         }
       }
     }
-    if (!used) {
-      statusText('这个壳的 WebHome 没开放「切换' + cfg.label +
-        '」的原生入口，请回到壳自己的设置或原生首页里切换' +
-        cfg.label + '；回到本页后会重新读取当前源。');
-      return;
-    }
     SWITCH_PENDING = true;
     SWITCH_TS = Date.now();
-    statusText(used.tip + '，在原生界面里选好后返回，海报墙会自动重读当前内容源。');
+    if (used) {
+      statusText(used.tip + '，在原生界面里选好后返回，海报墙会自动重读当前内容源。' +
+        (kind === 'api' ? API_NO_DIRECT : ''));
+      return;
+    }
+    statusText((kind === 'api' ? API_NO_DIRECT + ' ' : '') +
+      '壳也没有给页面可调的原生入口，请在默影视自己的设置里切换' + cfg.label + '；回到本页后会自动重新读取当前源。');
   }
 
   function afterSwitchReturn() {
