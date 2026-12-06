@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>星空影视首页 · 默影视 WebHome 皮肤</title>
-<meta name="description" content="默影视 5.6.0（WebHTV 换皮）全局 WebHome 皮肤：星空炫酷风格的影视海报墙首页，数据只通过 fm SDK 的 fm.vodHome / fm.vodCategory 从当前内容源读取，不依赖任何第三方接口或作者私有服务；顶部导航含「切换站点」「切换接口」两个入口，沿用壳自身能力。可直接托管在任意 https 静态站。">
+<meta name="description" content="默影视 5.6.0（WebHTV 换皮）全局 WebHome 皮肤：星空炫酷风格的影视海报墙首页，数据只通过 fm SDK 的 fm.vodHome / fm.vodCategory 从当前内容源读取，不依赖任何第三方接口或作者私有服务；顶部导航只留一个「切换接口」入口（与壳的「切换站点」是同一个原生界面，已合并），沿用壳自身能力。可直接托管在任意 https 静态站。">
 <style>
 *{box-sizing:border-box}
 html,body{margin:0;padding:0;min-height:100%}
@@ -115,7 +115,6 @@ html.fm-native .help{display:none}
   </div>
   <button id="libBtn" class="btn" type="button">媒体库</button>
   <button id="setBtn" class="btn" type="button">设置</button>
-  <button id="siteBtn" class="btn" type="button">切换站点</button>
   <button id="apiBtn" class="badge" type="button" aria-label="切换接口"><span class="dot" aria-hidden="true"></span><span class="badge-t">切换接口</span></button>
 </header>
 
@@ -142,9 +141,9 @@ html.fm-native .help{display:none}
     <li>回到「全局 WebHome 皮肤」这一项，改选「Eclipse 内置皮肤」（就是那套离线自带的），或直接选「关闭」回原生首页，保存即生效。</li>
     <li>注意优先级：内容源自带的 <code>homePage</code> 高于全局皮肤。如果当前源自带首页，换皮肤不会生效，先切到不带 homePage 的源。</li>
   </ol>
-  <h3>关于「切换站点」和「切换接口」</h3>
+  <h3>关于「切换接口」</h3>
   <ul>
-    <li>顶部右侧那个带绿色圆点的胶囊就是「切换接口」；「切换站点」是它左边那个按钮。两个入口沿用壳自己的能力和命名，和内置 Eclipse 皮肤上的同名入口是一回事。</li>
+    <li>顶部右侧那个带绿色圆点的胶囊就是「切换接口」，站点名照旧显示在它旁边。壳里原有的「切换站点」和「切换接口」点开进的是同一个原生界面，所以这里合并成这一个入口，名字与内置 Eclipse 皮肤上的入口一致。</li>
     <li>网页皮肤拿不到「直接切换接口/订阅」的能力：公开的 fm / WebHome SDK 里只有「打开原生入口」这类方法，没有「设置当前接口」「列出可用接口」的方法，所以本页不能自己把接口切好，按不猜方法名的原则也不去试探。点它会直接调起壳自己的内容源/接口入口，切换在弹出来的原生界面里完成。</li>
     <li>从原生界面回到本页后，本页会重新读取当前内容源并重载海报墙，顶部源名同步更新。</li>
     <li>如果壳连原生入口都没开放，页面会说明这一点并让你回壳的设置里切换。</li>
@@ -807,14 +806,6 @@ html.fm-native .help{display:none}
   var SWITCH_TS = 0;
 
   var SHELL_ENTRIES = {
-    site: {
-      label: '站点',
-      steps: [
-        { name: 'openSite', tip: '已调起壳自己的内容源选择器' },
-        { name: 'openVod', tip: '已打开壳的原生点播页' },
-        { name: 'openSetting', tip: '已打开壳的设置页' }
-      ]
-    },
     api: {
       label: '接口',
       steps: [
@@ -909,7 +900,6 @@ html.fm-native .help{display:none}
       else { statusText('当前壳不支持打开设置。'); }
     };
     document.addEventListener('keydown', onKey, false);
-    els.siteBtn.onclick = function () { switchEntry('site'); };
     els.apiBtn.onclick = function () { switchEntry('api'); };
     window.addEventListener('fmresume', function () { afterSwitchReturn(); }, false);
     window.addEventListener('focus', function () { afterSwitchReturn(); }, false);
@@ -971,7 +961,6 @@ html.fm-native .help{display:none}
     els.searchBtn = $('searchBtn');
     els.libBtn = $('libBtn');
     els.setBtn = $('setBtn');
-    els.siteBtn = $('siteBtn');
     els.apiBtn = $('apiBtn');
     els.siteName = $('siteName');
     els.siteSub = $('siteSub');
